@@ -1,0 +1,20 @@
+function g :
+read A
+%
+  R := A
+%
+write R
+
+function f :
+read B
+%
+  S := B
+%
+write S
+
+function main :
+read X
+%
+  Y := f(g(X))
+%
+write Y

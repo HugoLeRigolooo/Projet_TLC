@@ -1,0 +1,6 @@
+function main :
+read Y, Z
+%
+  X := Y, Z
+%
+write X
