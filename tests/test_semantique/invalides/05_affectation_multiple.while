@@ -1,6 +1,6 @@
 function main :
 read X
 %
-    X, Y := nil, nil
+    X, Y := nil
 %
 write X

@@ -30,25 +30,26 @@ public class Main {
                 System.err.println("Compilation interrompue : erreurs syntaxiques detectees.");
                 return false;
             }
-
-            // affichage de la racine de l'AST
+            
+            // génération de l'AST
             CommonTree ast = (CommonTree) result.getTree();
-
-            CodeGenerator3A gen3A = new CodeGenerator3A();
-            java.util.List<Instruction3A> code3A = gen3A.generer(ast);
-
             System.out.println("AST genere avec succes :");
             System.out.println(ast.toStringTree());
+
+            // Analyse sémantique: table des symboles:
+
+            TableSymboles t1 = new TableSymboles(ast,lexer,parser);
+            t1.parcourtProfondeurArbre(t1.ast);
+            t1.remplissageTableSymboles();
+            System.out.println(t1.getTable());
+            CodeGenerator3A gen3A = new CodeGenerator3A();
+            java.util.List<Instruction3A> code3A = gen3A.generer(ast);
 
             System.out.println("\nCode 3 adresses genere :");
             for (Instruction3A inst : code3A) {
                 System.out.println(inst);
             }
 
-            TableSymboles t1 = new TableSymboles(ast,lexer,parser);
-            t1.parcourtProfondeurArbre(t1.ast);
-            t1.remplissageTableSymboles();
-            System.out.println(t1.getTable());
             return true;
 
         } catch (Exception e) {
