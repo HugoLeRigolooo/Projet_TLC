@@ -14,7 +14,7 @@ public class TableSymboles {
     public CommonTree ast;
     public WhileLexer lexer;
     public WhileParser parser;
-    public List<InfoFonction> table;
+    private Map<String, InfoFonction> table = new HashMap<>();
 
     public TableSymboles(CommonTree ast, WhileLexer lexer, WhileParser parser){
         this.ast=ast;
@@ -54,7 +54,6 @@ public class TableSymboles {
         }
     }
 
-    private Map<String, InfoFonction> fonctions = new HashMap<>();
 
     private void afficherNoeuds(CommonTree noeud, int profondeur) {
         if (noeud == null) return;
@@ -77,19 +76,26 @@ public class TableSymboles {
         afficherNoeuds(arbre, 0);
     }
 
-    public List<InfoFonction> parcourtPasse1(CommonTree arbre) {
+    public void parcourtPasse1(CommonTree arbre) {
         List<InfoFonction> listInfoFonc = new ArrayList<>();
         for (int i=0; i<arbre.getChildCount(); i++){
             CommonTree ast_function = (CommonTree) arbre.getChild(i);
             switch (ast_function.getType()){
                 case WhileParser.FUNCTION:
-                    String name = ast_function.getChild(i).getText();
+                    String name = ast_function.getChild(0).getText();
+
+                    if (table.containsKey(name)){
+                        throw new IllegalArgumentException("la fonction " + name + " est dupliquée");
+                    }
+
                     List<String> params = parcourtParamOutput((CommonTree) ast_function.getChild(1));
                     List<String> output = parcourtParamOutput((CommonTree) ast_function.getChild(3));
-                    listInfoFonc.add(new InfoFonction(name, params, output));
+                    table.put(name, new InfoFonction(name, params, output));
             }
-        }   
-        return listInfoFonc;
+        }  
+        if (!table.containsKey("main")){
+            throw new IllegalArgumentException("La fonction main est absente");
+        }
     }
 
 
@@ -100,6 +106,10 @@ public class TableSymboles {
             list.add(arbre.getChild(i).getText());
         }
         return list;
+    }
+
+    public Map<String, InfoFonction> getTable() {
+        return table;
     }
 
 }

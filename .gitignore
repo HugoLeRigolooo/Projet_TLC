@@ -6,3 +6,8 @@
 
 # ANTLR generated files
 Frontend/output/
+
+bin/
+bin/__Test___input.txt
+bin/While.g
+bin/While.tokens

@@ -49,7 +49,8 @@ public class Main {
 
             TableSymboles t1 = new TableSymboles(ast,lexer,parser);
             t1.parcourtProfondeurArbre(t1.ast);
-            System.out.println(t1.parcourtPasse1(ast));
+            t1.parcourtPasse1(t1.ast);
+            System.out.println(t1.getTable());
 
         } catch (Exception e) {
             System.err.println("Erreur lors de l'analyse du fichier : " + e.getMessage());
