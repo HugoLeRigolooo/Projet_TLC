@@ -11,7 +11,7 @@ public class Main {
     private static boolean analyserFichier(File fichier) {
         System.out.println("\n=== Fichier : " + fichier.getPath() + " ===");
         try {
-            String contenuSource = new String(Files.readAllBytes(Paths.get(args[0])), "UTF-8");
+            String contenuSource = new String(Files.readAllBytes(fichier.toPath()), "UTF-8");
             System.out.println("Fichier de test : ");
             System.out.println(contenuSource);
             
@@ -39,7 +39,6 @@ public class Main {
 
             System.out.println("AST genere avec succes :");
             System.out.println(ast.toStringTree());
-            return true;
 
             System.out.println("\nCode 3 adresses genere :");
             for (Instruction3A inst : code3A) {
@@ -50,6 +49,7 @@ public class Main {
             t1.parcourtProfondeurArbre(t1.ast);
             t1.parcourtPasse1(t1.ast);
             System.out.println(t1.getTable());
+            return true;
 
         } catch (Exception e) {
             System.err.println("Erreur lors de l'analyse du fichier : " + e.getMessage());
