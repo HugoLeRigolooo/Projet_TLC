@@ -47,7 +47,7 @@ public class Main {
 
             TableSymboles t1 = new TableSymboles(ast,lexer,parser);
             t1.parcourtProfondeurArbre(t1.ast);
-            t1.parcourtPasse1(t1.ast);
+            t1.remplissageTableSymboles();
             System.out.println(t1.getTable());
             return true;
 

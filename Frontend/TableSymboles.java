@@ -77,7 +77,6 @@ public class TableSymboles {
     }
 
     public void parcourtPasse1(CommonTree arbre) {
-        List<InfoFonction> listInfoFonc = new ArrayList<>();
         for (int i=0; i<arbre.getChildCount(); i++){
             CommonTree ast_function = (CommonTree) arbre.getChild(i);
             switch (ast_function.getType()){
@@ -85,22 +84,99 @@ public class TableSymboles {
                     String name = ast_function.getChild(0).getText();
 
                     if (table.containsKey(name)){
-                        throw new IllegalArgumentException("la fonction " + name + " est dupliquée");
+                        throw new IllegalArgumentException("Erreur sémantique L." + ast_function.getLine() + " : la fonction " + name + " est dupliquée");
                     }
 
-                    List<String> params = parcourtParamOutput((CommonTree) ast_function.getChild(1));
-                    List<String> output = parcourtParamOutput((CommonTree) ast_function.getChild(3));
+                    List<String> params = parcourtParamOutput((CommonTree) ast_function.getChild(1), "PARAMS");
+                    List<String> output = parcourtParamOutput((CommonTree) ast_function.getChild(3), "OUTPUT");
                     table.put(name, new InfoFonction(name, params, output));
+                break;
             }
         }  
         if (!table.containsKey("main")){
-            throw new IllegalArgumentException("La fonction main est absente");
+            throw new IllegalArgumentException("Erreur sémantique : La fonction main est absente");
+        }
+    }
+
+    public void parcourtPasse2(CommonTree arbre) {
+        for (int i=0; i<arbre.getChildCount(); i++){
+            CommonTree ast_function = (CommonTree) arbre.getChild(i);
+            if (ast_function.getType() == WhileParser.FUNCTION){
+                parcourtFonctionPasse2(table.get(ast_function.getChild(0).getText()), (CommonTree) ast_function.getChild(2));
+            }
+        }
+    }
+
+    public void parcourtFonctionPasse2(InfoFonction infoFonction, CommonTree noeud) {
+
+        if (noeud == null) return;
+
+        switch (noeud.getType()){
+            case WhileParser.VARIABLE:
+                infoFonction.variablesLocales.add(noeud.getText()); //set ignore les doublons pas de vérif
+            break;
+
+            case WhileParser.ASSIGN:
+                CommonTree noeudVariable = (CommonTree) noeud.getChild(0);
+                CommonTree noeudExpression = (CommonTree) noeud.getChild(1);
+
+                parcourtFonctionPasse2(infoFonction, noeudVariable);
+
+                if (noeudExpression.getChildCount() == 1 && noeudExpression.getChild(0).getType() == WhileParser.CALL) {
+                    verifierAppel(infoFonction, (CommonTree) noeudExpression.getChild(0), noeudVariable.getChildCount());
+                } else {
+                    if (noeudVariable.getChildCount() != noeudExpression.getChildCount()) {
+                        throw new IllegalArgumentException("Erreur sémantique L." + noeud.getLine() + " : Affectation invalide dans " + infoFonction.nom + " : " + noeudVariable.getChildCount() + " variable(s) à gauche pour " + noeudExpression.getChildCount() + " expression(s) à droite.");
+                    }
+                    parcourtFonctionPasse2(infoFonction, noeudExpression);
+                }
+                break;
+            case WhileParser.CALL:
+                verifierAppel(infoFonction, noeud, noeud.getChildCount());
+                break;
+            default:
+                for (int j = 0; j < noeud.getChildCount(); j++) {
+                        CommonTree ast_instruction = (CommonTree) noeud.getChild(j);
+                        parcourtFonctionPasse2(infoFonction, ast_instruction);
+                    }
+                break;
         }
     }
 
 
-    public List<String> parcourtParamOutput(CommonTree arbre){
+    private void verifierAppel(TableSymboles.InfoFonction infoFonction, CommonTree callNode, int nbSortie) {
+        String nomFonction = callNode.getChild(0).getText();
+        if (getTable().containsKey(nomFonction)) {
+            if (nbSortie != getTable().get(nomFonction).sorties.size()) {
+                throw new IllegalArgumentException("Erreur sémantique L." + callNode.getLine() + " : Le nombre de variables pour l'appel de la fonction " + nomFonction + " est incorrect, attendu : " + getTable().get(nomFonction).sorties.size() + ", reçu : " + nbSortie);
+            }
+
+            if (callNode.getChildCount() - 1 != getTable().get(nomFonction).entrees.size()) {
+                throw new IllegalArgumentException("Erreur sémantique L." + callNode.getLine() + " : Le nombre d'arguments pour l'appel de la fonction " + nomFonction + " est incorrect, attendu : " + getTable().get(nomFonction).entrees.size() + ", reçu : " + (callNode.getChildCount() - 1));
+            }
+
+            for (int i = 1; i < callNode.getChildCount(); i++) {
+                CommonTree argNode = (CommonTree) callNode.getChild(i);
+                if (argNode.getType() != WhileParser.VARIABLE && argNode.getType() != WhileParser.NIL) {
+                    throw new IllegalArgumentException("Erreur sémantique L." + argNode.getLine() + " : L'argument " + i + " pour l'appel de la fonction " + nomFonction + " n'est pas une variable.");
+                }
+            }
+        } else {
+            throw new IllegalArgumentException("Erreur sémantique L." + callNode.getLine() + " : La fonction " + nomFonction + " n'est pas déclarée.");
+        }
+    }
+
+    public void remplissageTableSymboles() {
+        parcourtPasse1(ast);
+        parcourtPasse2(ast);
+    }
+
+    public List<String> parcourtParamOutput(CommonTree arbre, String type) {
         List<String> list = new ArrayList<>();
+
+        if ((type.equals("PARAMS") && arbre.getType() != WhileParser.INPUTS) || (type.equals("OUTPUT") && arbre.getType() != WhileParser.OUTPUTS)) {
+            throw new IllegalArgumentException("Le noeud n'est pas de type " + type);
+        }
 
         for (int i=0; i<arbre.getChildCount(); i++){
             list.add(arbre.getChild(i).getText());
