@@ -1,0 +1,16 @@
+function main :
+read X, Y
+%
+    Res := (ajouter X Y)
+%
+write Res
+
+function ajouter :
+read A, B
+%
+    Res := A ;
+    for B do
+        Res := (cons nil Res)
+    od
+%
+write Res

@@ -1,0 +1,13 @@
+function f :
+read
+%
+    Res := (cons nil nil)
+%
+write Res
+
+function main :
+read
+%
+    B := (f)
+%
+write B

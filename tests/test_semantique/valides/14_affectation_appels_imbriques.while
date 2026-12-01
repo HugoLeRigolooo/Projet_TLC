@@ -1,0 +1,20 @@
+function f :
+read N
+%
+    Res := (cons nil N)
+%
+write Res
+
+function g :
+read N
+%
+    Res := (cons N nil)
+%
+write Res
+
+function main :
+read X
+%
+    A := (f (g X))
+%
+write A

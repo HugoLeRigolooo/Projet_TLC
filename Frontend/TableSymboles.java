@@ -77,10 +77,12 @@ public class TableSymboles {
     }
 
     public void parcourtPasse1(CommonTree arbre) {
+
+        if (arbre == null) return;
+
         for (int i=0; i<arbre.getChildCount(); i++){
             CommonTree ast_function = (CommonTree) arbre.getChild(i);
-            switch (ast_function.getType()){
-                case WhileParser.FUNCTION:
+            if (ast_function.getType() == WhileParser.FUNCTION){
                     String name = ast_function.getChild(0).getText();
 
                     if (table.containsKey(name)){
@@ -90,7 +92,6 @@ public class TableSymboles {
                     List<String> params = parcourtParamOutput((CommonTree) ast_function.getChild(1), "PARAMS");
                     List<String> output = parcourtParamOutput((CommonTree) ast_function.getChild(3), "OUTPUT");
                     table.put(name, new InfoFonction(name, params, output));
-                break;
             }
         }  
         if (!table.containsKey("main")){
@@ -98,7 +99,24 @@ public class TableSymboles {
         }
     }
 
+    public List<String> parcourtParamOutput(CommonTree arbre, String type) {
+        List<String> list = new ArrayList<>();
+
+        if ((type.equals("PARAMS") && arbre.getType() != WhileParser.INPUTS) || (type.equals("OUTPUT") && arbre.getType() != WhileParser.OUTPUTS)) {
+            throw new IllegalArgumentException("Le noeud n'est pas de type " + type);
+        }
+
+        for (int i=0; i<arbre.getChildCount(); i++){
+            if (list.contains(arbre.getChild(i).getText()) && type.equals("PARAMS")) {
+                throw new IllegalArgumentException("Erreur sémantique L." + arbre.getLine() + " : La variable " + arbre.getChild(i).getText() + " est dupliquée en entrée dans la fonction " + arbre.getParent().getChild(0).getText());
+            }
+            list.add(arbre.getChild(i).getText());
+        }
+        return list;
+    }
+
     public void parcourtPasse2(CommonTree arbre) {
+        if (arbre == null) return;
         for (int i=0; i<arbre.getChildCount(); i++){
             CommonTree ast_function = (CommonTree) arbre.getChild(i);
             if (ast_function.getType() == WhileParser.FUNCTION){
@@ -112,11 +130,9 @@ public class TableSymboles {
         if (noeud == null) return;
 
         switch (noeud.getType()){
-            case WhileParser.VARIABLE:
-                infoFonction.variablesLocales.add(noeud.getText()); //set ignore les doublons pas de vérif
-            break;
+            case WhileParser.VARIABLE -> infoFonction.variablesLocales.add(noeud.getText()); //set ignore les doublons pas de vérif et var non déclarée vaut nil
 
-            case WhileParser.ASSIGN:
+            case WhileParser.ASSIGN -> {
                 CommonTree noeudVariable = (CommonTree) noeud.getChild(0);
                 CommonTree noeudExpression = (CommonTree) noeud.getChild(1);
 
@@ -130,21 +146,19 @@ public class TableSymboles {
                     }
                     parcourtFonctionPasse2(infoFonction, noeudExpression);
                 }
-                break;
-            case WhileParser.CALL:
-                verifierAppel(infoFonction, noeud, noeud.getChildCount());
-                break;
-            default:
+            }
+            case WhileParser.CALL -> verifierAppel(infoFonction, noeud, 1);
+            default -> {
                 for (int j = 0; j < noeud.getChildCount(); j++) {
-                        CommonTree ast_instruction = (CommonTree) noeud.getChild(j);
-                        parcourtFonctionPasse2(infoFonction, ast_instruction);
-                    }
-                break;
+                    CommonTree ast_instruction = (CommonTree) noeud.getChild(j);
+                    parcourtFonctionPasse2(infoFonction, ast_instruction);
+                }
+            }
         }
     }
 
 
-    private void verifierAppel(TableSymboles.InfoFonction infoFonction, CommonTree callNode, int nbSortie) {
+    private void verifierAppel(InfoFonction infoFonction, CommonTree callNode, int nbSortie) {
         String nomFonction = callNode.getChild(0).getText();
         if (getTable().containsKey(nomFonction)) {
             if (nbSortie != getTable().get(nomFonction).sorties.size()) {
@@ -157,9 +171,7 @@ public class TableSymboles {
 
             for (int i = 1; i < callNode.getChildCount(); i++) {
                 CommonTree argNode = (CommonTree) callNode.getChild(i);
-                if (argNode.getType() != WhileParser.VARIABLE && argNode.getType() != WhileParser.NIL) {
-                    throw new IllegalArgumentException("Erreur sémantique L." + argNode.getLine() + " : L'argument " + i + " pour l'appel de la fonction " + nomFonction + " n'est pas une variable.");
-                }
+                parcourtFonctionPasse2(infoFonction, argNode);
             }
         } else {
             throw new IllegalArgumentException("Erreur sémantique L." + callNode.getLine() + " : La fonction " + nomFonction + " n'est pas déclarée.");
@@ -171,18 +183,6 @@ public class TableSymboles {
         parcourtPasse2(ast);
     }
 
-    public List<String> parcourtParamOutput(CommonTree arbre, String type) {
-        List<String> list = new ArrayList<>();
-
-        if ((type.equals("PARAMS") && arbre.getType() != WhileParser.INPUTS) || (type.equals("OUTPUT") && arbre.getType() != WhileParser.OUTPUTS)) {
-            throw new IllegalArgumentException("Le noeud n'est pas de type " + type);
-        }
-
-        for (int i=0; i<arbre.getChildCount(); i++){
-            list.add(arbre.getChild(i).getText());
-        }
-        return list;
-    }
 
     public Map<String, InfoFonction> getTable() {
         return table;

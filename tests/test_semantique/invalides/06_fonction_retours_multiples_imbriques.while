@@ -1,0 +1,14 @@
+function f :
+read A, B
+%
+    X := B ;
+    Y := A
+%
+write X, Y
+
+function main :
+read U, V
+%
+    Arbre := (cons (f U V) nil)
+%
+write Arbre

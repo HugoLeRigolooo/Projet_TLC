@@ -1,0 +1,14 @@
+function f :
+read A, B
+%
+    X := B ;
+    Y := A
+%
+write X, Y
+
+function main :
+read U, V
+%
+    R1, R2, R3 := (f U V), nil
+%
+write R1, R2, R3
