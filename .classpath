@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <classpath>
-	<classpathentry kind="src" path="Frontend" excluding="output/"/>
+	<classpathentry excluding="output/" kind="src" path="Frontend"/>
 	<classpathentry kind="src" path="tests/test_3_adresses/valides"/>
 	<classpathentry kind="src" path="tests/test_3_adresses/invalides"/>
-	<classpathentry kind="src" path="Backend" excluding="Runtime/"/>
+	<classpathentry excluding="Runtime/" kind="src" path="Backend"/>
 	<classpathentry kind="src" path="Backend/Runtime"/>
 	<classpathentry kind="lib" path="Frontend/antlr-3.5.3-complete.jar"/>
 	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="src" path="tests/test_syntaxique"/>
 	<classpathentry kind="output" path="bin"/>
 </classpath>
