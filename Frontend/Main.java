@@ -1,24 +1,22 @@
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
+import java.io.File;
+import java.util.Arrays;
 import org.antlr.runtime.ANTLRFileStream;
 import org.antlr.runtime.CommonTokenStream;
 import org.antlr.runtime.tree.CommonTree;
 
 public class Main {
-    public static void main(String[] args) {
-        if (args.length < 1) {
-            System.err.println("Usage : java Main <fichier.while>");
-            System.exit(1);
-        }
-
+    private static boolean analyserFichier(File fichier) {
+        System.out.println("\n=== Fichier : " + fichier.getPath() + " ===");
         try {
             String contenuSource = new String(Files.readAllBytes(Paths.get(args[0])), "UTF-8");
             System.out.println("Fichier de test : ");
             System.out.println(contenuSource);
             
             // lecture du fichier .while
-            ANTLRFileStream input = new ANTLRFileStream(args[0], "UTF-8");
+            ANTLRFileStream input = new ANTLRFileStream(fichier.getPath(), "UTF-8");
 
             // decoupage en tokens
             WhileLexer lexer = new WhileLexer(input);
@@ -30,7 +28,7 @@ public class Main {
 
             if (parser.getNumberOfSyntaxErrors() > 0) {
                 System.err.println("Compilation interrompue : erreurs syntaxiques detectees.");
-                System.exit(1);
+                return false;
             }
 
             // affichage de la racine de l'AST
@@ -41,6 +39,7 @@ public class Main {
 
             System.out.println("AST genere avec succes :");
             System.out.println(ast.toStringTree());
+            return true;
 
             System.out.println("\nCode 3 adresses genere :");
             for (Instruction3A inst : code3A) {
@@ -55,6 +54,44 @@ public class Main {
         } catch (Exception e) {
             System.err.println("Erreur lors de l'analyse du fichier : " + e.getMessage());
             e.printStackTrace();
+            return false;
+        }
+    }
+
+    public static void main(String[] args) {
+        if (args.length < 1) {
+            System.err.println("Usage : java Main <fichier.while | dossier>");
+            System.exit(1);
+        }
+
+        File cible = new File(args[0]);
+        if (!cible.exists()) {
+            System.err.println("Chemin introuvable : " + args[0]);
+            System.exit(1);
+        }
+
+        boolean toutOk = true;
+
+        if (cible.isDirectory()) {
+            File[] fichiersWhile = cible.listFiles((dir, name) -> name.endsWith(".while"));
+            if (fichiersWhile == null || fichiersWhile.length == 0) {
+                System.err.println("Aucun fichier .while trouve dans : " + args[0]);
+                System.exit(1);
+            }
+            Arrays.sort(fichiersWhile);
+            for (File f : fichiersWhile) {
+                if (!analyserFichier(f)) {
+                    toutOk = false;
+                }
+            }
+        } else {
+            if (!analyserFichier(cible)) {
+                toutOk = false;
+            }
+        }
+
+        if (!toutOk) {
+            System.exit(1);
         }
     }
 }
