@@ -81,4 +81,48 @@ public class runtime {
         return res;
     }
 
+  public static String prettyPrint(Node n) {
+        return prettyPrinter.pp(n);
+    }
+
+    public static Node parseArg(String arg) {
+        if (arg == null || arg.equals("nil")) {
+            return null;
+        }
+        try {
+            int n = Integer.parseInt(arg);
+            Node res = null;
+            for (int i = 0; i < n; i++) {
+                res = cons(null, res);
+            }
+            return res;
+        } catch (NumberFormatException e) {
+            return symbole(arg);
+        }
+    }
+
+    public static Node eq(Node a, Node b) {
+        return estEgal(a, b) ? new Node(null, null) : null;
+    }
+
+    private static boolean estEgal(Node a, Node b) {
+        if (a == null && b == null) return true;
+        if (a == null || b == null) return false;
+        if (estSymbole(a) && estSymbole(b)) return a.val.equals(b.val);
+        if (estSymbole(a) || estSymbole(b)) return false;
+        return estEgal(a.nodeLeft, b.nodeLeft) && estEgal(a.nodeRight, b.nodeRight);
+    }
+
+    public static Node not(Node a) {
+        return (a == null) ? new Node(null, null) : null;
+    }
+
+    public static Node and(Node a, Node b) {
+        return (a != null && b != null) ? new Node(null, null) : null;
+    }
+
+    public static Node or(Node a, Node b) {
+        return (a != null || b != null) ? new Node(null, null) : null;
+    }
+
 }
