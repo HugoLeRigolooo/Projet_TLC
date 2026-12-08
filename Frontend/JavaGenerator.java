@@ -78,7 +78,7 @@ public class JavaGenerator {
                     variables.add(inst.result);
                 }
 
-                if (inst.arg1 != null && !"SYMB".equals(inst.op) && !"CALL".equals(inst.op)) {
+                if (inst.arg1 != null && !"SYMB".equals(inst.op) && !inst.op.equals("INT_VAL") && !"CALL".equals(inst.op)) {
                     variables.add(inst.arg1);
                 }
                 
@@ -148,8 +148,8 @@ public class JavaGenerator {
 
                 case "IF_FALSE":
                     int etatIF = mapLabels.get(inst.result);
-                    code.append("                        if (").append(inst.arg1).append("== null ){\n")
-                    .append("                            etat = ").append(etatIF).append(";\n                            break; }\n");
+                    code.append("                    if (").append(inst.arg1).append("== null ){\n")
+                    .append("                        etat = ").append(etatIF).append(";\n                        break; }\n");
 
                     break;
 
@@ -229,6 +229,17 @@ public class JavaGenerator {
                     break;
 
                 case "NOP":
+                    break;
+                
+                case "INT_VAL":
+                    code.append("                    ").append(inst.result).append(" = runtime.parseArg(\"").append(inst.arg1).append("\");\n");
+                    blocTermine = false;
+                    break;
+
+                case "DEC":
+                    String cibleDec = (inst.result != null) ? inst.result : inst.arg1;
+                    code.append("                    ").append(cibleDec).append(" = runtime.tl(").append(inst.arg1).append(");\n");
+                    blocTermine = false;
                     break;
 
                 default:

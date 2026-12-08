@@ -49,8 +49,14 @@ public class Main {
             for (Instruction3A inst : code3A) {
                 System.out.println(inst);
             }
+            
+            JavaGenerator.genererFichier(code3A, t1, "ProgrammeGenere.java");
+            System.out.println("ProgrammeGenere.java genere");
 
             return true;
+
+       
+            
 
         } catch (Exception e) {
             System.err.println("Erreur lors de l'analyse du fichier : " + e.getMessage());
