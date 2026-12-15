@@ -8,7 +8,7 @@ import java.nio.file.Path;
 import java.util.stream.Stream;
 import org.antlr.runtime.ANTLRFileStream;
 import org.antlr.runtime.CommonTokenStream;
-
+import org.antlr.runtime.RecognitionException;
 
 public class TestSyntaxiqueRunner extends AbstractRunner {
 
@@ -29,7 +29,15 @@ public class TestSyntaxiqueRunner extends AbstractRunner {
         try {
             ANTLRFileStream input = new ANTLRFileStream(fichier.getPath(), "UTF-8");
 
-            WhileLexer lexer = new WhileLexer(input);
+            final int[] compteurErreursLexicales = {0};
+            WhileLexer lexer = new WhileLexer(input) {
+                @Override
+                public void displayRecognitionError(String[] tokenNames, RecognitionException e) {
+                    compteurErreursLexicales[0]++;
+                    super.displayRecognitionError(tokenNames, e);
+                }
+            };
+
             CommonTokenStream tokens = new CommonTokenStream(lexer);
             WhileParser parser = new WhileParser(tokens);
 
@@ -43,7 +51,7 @@ public class TestSyntaxiqueRunner extends AbstractRunner {
                 System.setErr(sortieErreurOriginale);
             }
 
-            int erreursLexicales = lexer.getNumberOfSyntaxErrors();
+            int erreursLexicales = compteurErreursLexicales[0];
             int erreursSyntaxiques = parser.getNumberOfSyntaxErrors();
             boolean erreurDetectee = erreursLexicales > 0 || erreursSyntaxiques > 0;
             afficherResultat(fichier, erreurDetectee);
@@ -62,5 +70,3 @@ public class TestSyntaxiqueRunner extends AbstractRunner {
         runner.lancerTests("./tests/test_syntaxique");
     }
 }
-
-

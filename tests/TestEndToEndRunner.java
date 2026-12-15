@@ -84,6 +84,16 @@ public class TestEndToEndRunner extends AbstractRunner {
             javacArgs.add(generatedJava.toString());
             if (runtimeSourcePath != null && Files.exists(runtimeSourcePath)) {
                 javacArgs.add(runtimeSourcePath.toString());
+                Path runtimeDir = runtimeSourcePath.getParent();
+                if (runtimeDir != null && Files.isDirectory(runtimeDir)) {
+                    try (Stream<Path> extraSources = Files.list(runtimeDir)) {
+                        extraSources
+                            .filter(Files::isRegularFile)
+                            .filter(p -> p.toString().endsWith(".java"))
+                            .filter(p -> !p.toAbsolutePath().normalize().equals(runtimeSourcePath.toAbsolutePath().normalize()))
+                            .forEach(p -> javacArgs.add(p.toString()));
+                    }
+                }
             }
 
             int compileCode = compiler.run(null, null, null, javacArgs.toArray(new String[0]));
