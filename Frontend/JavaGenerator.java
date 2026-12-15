@@ -7,17 +7,27 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.lang.model.SourceVersion;
 
 public class JavaGenerator {
 
     public static void genererFichier(List<Instruction3A> instructions, TableSymboles table, String cheminSortie) throws IOException {
-        String codeJava = genererCodeJava(instructions, table);
-        Files.writeString(Path.of(cheminSortie), codeJava);
+        Path sortie = Path.of(cheminSortie);
+        String nomFichier = sortie.getFileName().toString();
+        String nomClasse = nomFichier.endsWith(".java")
+                ? nomFichier.substring(0, nomFichier.length() - ".java".length())
+                : nomFichier;
+        String codeJava = genererCodeJava(instructions, table, nomClasse);
+        Files.writeString(sortie, codeJava);
     }
 
     public static String genererCodeJava(List<Instruction3A> instructions, TableSymboles table) {
+        return genererCodeJava(instructions, table, "ProgrammeGenere");
+    }
+
+    public static String genererCodeJava(List<Instruction3A> instructions, TableSymboles table, String nomClasse) {
         StringBuilder codeGlobal = new StringBuilder();
-        codeGlobal.append("public class ProgrammeGenere {\n\n");
+        codeGlobal.append("class ").append(nomClasseJava(nomClasse)).append(" {\n\n");
 
         Map<String, Integer> fonctions = new HashMap<>();
 
@@ -57,6 +67,26 @@ public class JavaGenerator {
 
         codeGlobal.append("}\n");
         return codeGlobal.toString();
+    }
+
+    private static String nomClasseJava(String nom) {
+        if (nom == null || nom.isEmpty()) {
+            return "ProgrammeGenere";
+        }
+
+        StringBuilder identifiant = new StringBuilder();
+        for (int codePoint : nom.codePoints().toArray()) {
+            if (identifiant.length() == 0 && !Character.isJavaIdentifierStart(codePoint)) {
+                identifiant.append('_');
+            }
+            identifiant.appendCodePoint(Character.isJavaIdentifierPart(codePoint) ? codePoint : '_');
+        }
+
+        String resultat = identifiant.toString();
+        if (SourceVersion.isKeyword(resultat)) {
+            resultat = "_" + resultat;
+        }
+        return resultat;
     }
 
     public static String genererUneFonction(String nomFonction, List<Instruction3A> instructions, List<String> parametresEntree){

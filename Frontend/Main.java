@@ -1,5 +1,4 @@
 import java.nio.file.Files;
-import java.nio.file.Paths;
 
 import java.io.File;
 import java.util.Arrays;
@@ -50,8 +49,13 @@ public class Main {
                 System.out.println(inst);
             }
             
-            JavaGenerator.genererFichier(code3A, t1, "ProgrammeGenere.java");
-            System.out.println("ProgrammeGenere.java genere");
+                String nomSource = fichier.getName();
+                String nomJava = nomSource.endsWith(".while")
+                    ? nomSource.substring(0, nomSource.length() - ".while".length()) + ".java"
+                    : nomSource + ".java";
+                String cheminJava = fichier.toPath().resolveSibling(nomJava).toString();
+                JavaGenerator.genererFichier(code3A, t1, cheminJava);
+                System.out.println(cheminJava + " genere");
 
             return true;
 
