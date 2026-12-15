@@ -109,7 +109,7 @@ public class CodeGenerator3A {
             case WhileParser.FOR:
                 String exprFor = traduireExpression((CommonTree) node.getChild(0));
                 String compteur = newTemp();
-                code.add(new Instruction3A("INT_VAL", exprFor, null, compteur));
+                code.add(new Instruction3A("COPY", exprFor, null, compteur));
 
                 String labelDebutFor = newLabel();
                 String labelFinFor = newLabel();
@@ -169,7 +169,7 @@ public class CodeGenerator3A {
                 String left = traduireExpression((CommonTree) expr.getChild(0));
                 String right = traduireExpression((CommonTree) expr.getChild(1));
                 String tEq = newTemp();
-                code.add(new Instruction3A("EQUAL", left, right, tEq));
+                code.add(new Instruction3A("EQ", left, right, tEq));
                 return tEq;
 
             case WhileParser.CONS:
