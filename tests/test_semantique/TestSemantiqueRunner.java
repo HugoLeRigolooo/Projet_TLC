@@ -1,7 +1,4 @@
 import java.io.File;
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
 import tests.AbstractRunner;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -37,7 +34,7 @@ public class TestSemantiqueRunner extends AbstractRunner {
             WhileParser.program_return result = parser.program();
 
             if (parser.getNumberOfSyntaxErrors() > 0) {
-                System.out.print("Test '" + fichier.getName() + "': Échec");
+                afficherResultat(fichier, true);
                 System.err.println("\nErreur syntaxique: " + parser.getNumberOfSyntaxErrors() + " erreurs détectées.");
                 return;
             }
@@ -46,13 +43,21 @@ public class TestSemantiqueRunner extends AbstractRunner {
             TableSymboles table = new TableSymboles(ast, lexer, parser);
             table.remplissageTableSymboles();
 
-            System.out.print("Test '" + fichier.getName() + "': Succès\n");
+            afficherResultat(fichier, false);
+            if (estTestInvalide(fichier)) {
+                System.err.println("Aucune erreur détectée dans ce test invalide.");
+            }
             
         } catch (Exception e) {
-            System.out.print("Test '" + fichier.getName() + "': Échec\n");
+            boolean erreurSemantique = e instanceof IllegalArgumentException
+                    || (e.getCause() != null && e.getCause() instanceof IllegalArgumentException);
+            if (erreurSemantique) {
+                afficherResultat(fichier, true);
+            } else {
+                afficherEchec(fichier);
+            }
             
-            if (e instanceof IllegalArgumentException || 
-                (e.getCause() != null && e.getCause() instanceof IllegalArgumentException)) {
+            if (erreurSemantique) {
                 System.err.println(e.getMessage());
             } else {
                 System.err.println("\nErreur: " + e.getMessage());

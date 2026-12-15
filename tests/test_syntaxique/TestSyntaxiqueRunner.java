@@ -43,17 +43,16 @@ public class TestSyntaxiqueRunner extends AbstractRunner {
                 System.setErr(sortieErreurOriginale);
             }
 
-            boolean syntaxeValide = parser.getNumberOfSyntaxErrors() == 0;
+            int erreursLexicales = lexer.getNumberOfSyntaxErrors();
+            int erreursSyntaxiques = parser.getNumberOfSyntaxErrors();
+            boolean erreurDetectee = erreursLexicales > 0 || erreursSyntaxiques > 0;
+            afficherResultat(fichier, erreurDetectee);
 
-            System.out.print("Test '" + fichier.getName() + "': ");
-            System.out.println(syntaxeValide ? "Succès" : "Échec");
-
-            if (!syntaxeValide) {
-                throw new RuntimeException("Erreur syntaxique: " + parser.getNumberOfSyntaxErrors()
-                    + " erreurs détectées.\n" + erreursAntrl.toString(StandardCharsets.UTF_8).trim()
-                );
+            if (erreurDetectee) {
+                System.err.println(erreursAntrl.toString(StandardCharsets.UTF_8).trim());
             }
         } catch (Exception e) {
+            afficherEchec(fichier);
             System.err.println(e.getMessage());
         }
     }
