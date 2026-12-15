@@ -3,7 +3,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,8 +19,7 @@ public class JavaGenerator {
         StringBuilder codeGlobal = new StringBuilder();
         codeGlobal.append("public class ProgrammeGenere {\n\n");
 
-        String fonctionPrincipale = null;
-        int nbParamsPrincipale = 0;
+        Map<String, Integer> fonctions = new HashMap<>();
 
         int i = 0;
         while (i < instructions.size()) {
@@ -44,8 +42,7 @@ public class JavaGenerator {
                     parametresEntree.addAll(table.getTable().get(nomFonction).entrees);
                 }
 
-                fonctionPrincipale = nomFonction;
-                nbParamsPrincipale = parametresEntree.size();
+                fonctions.put(nomFonction, parametresEntree.size());
 
                 //Génère la focntion et l'ajoute à la variable codeGlobal
                 codeGlobal.append(genererUneFonction(nomFonction, corpsFonction, parametresEntree));
@@ -54,8 +51,8 @@ public class JavaGenerator {
         }
 
         // Générer le point d'entrée Java public static void main(String[] args)
-        if (fonctionPrincipale != null) {
-            codeGlobal.append(genererMainJava(fonctionPrincipale, nbParamsPrincipale));
+        if (!fonctions.isEmpty() && fonctions.containsKey("main")) {
+            codeGlobal.append(genererMainJava("main", fonctions.get("main")));
         }
 
         codeGlobal.append("}\n");
